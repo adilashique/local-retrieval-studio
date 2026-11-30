@@ -1,0 +1,136 @@
+{
+  "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "settings": {
+    "OMP_NUM_THREADS": "2",
+    "MKL_NUM_THREADS": "2",
+    "INGEST_QUEUE_CAPACITY": "64"
+  },
+  "trials": [
+    {
+      "workers": 2,
+      "model": "Snowflake/snowflake-arctic-embed-xs",
+      "documents_completed": 50,
+      "ingest_seconds": 87.93111831399983,
+      "documents_per_second": 0.5686269088657697,
+      "peak_rss_through_ingestion_mib": 1395.64453125,
+      "search_during_ingestion": {
+        "samples": 370,
+        "median_ms": 37.351093000097535,
+        "p95_ms": 54.457217999697605
+      },
+      "empty_searches_during_ingestion": 0,
+      "search_after_ingestion": {
+        "samples": 100,
+        "median_ms": 22.17982600018331,
+        "p95_ms": 27.422675999787316
+      },
+      "hits_at_5_after_ingestion": 17,
+      "quality_queries": 20
+    },
+    {
+      "workers": 4,
+      "model": "Snowflake/snowflake-arctic-embed-xs",
+      "documents_completed": 50,
+      "ingest_seconds": 65.34756240100023,
+      "documents_per_second": 0.7651394813042741,
+      "peak_rss_through_ingestion_mib": 1620.71484375,
+      "search_during_ingestion": {
+        "samples": 250,
+        "median_ms": 55.50349599980109,
+        "p95_ms": 81.99919500020769
+      },
+      "empty_searches_during_ingestion": 0,
+      "search_after_ingestion": {
+        "samples": 100,
+        "median_ms": 22.541160999708154,
+        "p95_ms": 31.02630700004738
+      },
+      "hits_at_5_after_ingestion": 17,
+      "quality_queries": 20
+    },
+    {
+      "workers": 1,
+      "model": "Snowflake/snowflake-arctic-embed-xs",
+      "documents_completed": 50,
+      "ingest_seconds": 133.95276258700005,
+      "documents_per_second": 0.3732659113135188,
+      "peak_rss_through_ingestion_mib": 1221.5078125,
+      "search_during_ingestion": {
+        "samples": 570,
+        "median_ms": 29.876013999910356,
+        "p95_ms": 42.49580600026093
+      },
+      "empty_searches_during_ingestion": 0,
+      "search_after_ingestion": {
+        "samples": 100,
+        "median_ms": 21.809739999980593,
+        "p95_ms": 26.773612999932084
+      },
+      "hits_at_5_after_ingestion": 17,
+      "quality_queries": 20
+    },
+    {
+      "workers": 4,
+      "model": "Snowflake/snowflake-arctic-embed-xs",
+      "documents_completed": 50,
+      "ingest_seconds": 59.2211061160001,
+      "documents_per_second": 0.8442935851630643,
+      "peak_rss_through_ingestion_mib": 1648.41015625,
+      "search_during_ingestion": {
+        "samples": 230,
+        "median_ms": 55.68237799980125,
+        "p95_ms": 87.19199600000138
+      },
+      "empty_searches_during_ingestion": 0,
+      "search_after_ingestion": {
+        "samples": 100,
+        "median_ms": 23.672533500075588,
+        "p95_ms": 29.588742000214552
+      },
+      "hits_at_5_after_ingestion": 17,
+      "quality_queries": 20
+    },
+    {
+      "workers": 1,
+      "model": "Snowflake/snowflake-arctic-embed-xs",
+      "documents_completed": 50,
+      "ingest_seconds": 135.35463068199988,
+      "documents_per_second": 0.36939999575979965,
+      "peak_rss_through_ingestion_mib": 1217.12109375,
+      "search_during_ingestion": {
+        "samples": 570,
+        "median_ms": 30.027363000044716,
+        "p95_ms": 43.291849000070215
+      },
+      "empty_searches_during_ingestion": 0,
+      "search_after_ingestion": {
+        "samples": 100,
+        "median_ms": 21.99461050008722,
+        "p95_ms": 29.146125999886863
+      },
+      "hits_at_5_after_ingestion": 17,
+      "quality_queries": 20
+    },
+    {
+      "workers": 2,
+      "model": "Snowflake/snowflake-arctic-embed-xs",
+      "documents_completed": 50,
+      "ingest_seconds": 88.39779186099986,
+      "documents_per_second": 0.5656249884456611,
+      "peak_rss_through_ingestion_mib": 1412.08203125,
+      "search_during_ingestion": {
+        "samples": 375,
+        "median_ms": 35.67775999999867,
+        "p95_ms": 51.789113999802794
+      },
+      "empty_searches_during_ingestion": 0,
+      "search_after_ingestion": {
+        "samples": 100,
+        "median_ms": 21.242541999981768,
+        "p95_ms": 25.888818000112224
+      },
+      "hits_at_5_after_ingestion": 17,
+      "quality_queries": 20
+    }
+  ]
+}

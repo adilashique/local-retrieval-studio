@@ -1,0 +1,285 @@
+{
+  "dataset": "COCO 2017 validation",
+  "seed": 532,
+  "image_model": "MobileCLIP2-S0/dfndr2b",
+  "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "workers": 2,
+  "omp_num_threads": "2",
+  "mkl_num_threads": "2",
+  "images": 50,
+  "ingest_seconds": 8.714344930000152,
+  "images_per_second": 5.737665929181796,
+  "top_1_hits": 46,
+  "top_5_hits": 50,
+  "image_search_ms": {
+    "samples": 50,
+    "median_ms": 153.8184334995094,
+    "p95_ms": 174.22484700000496
+  },
+  "per_caption": [
+    {
+      "image_id": 195842,
+      "caption_id": 795949,
+      "rank": 1
+    },
+    {
+      "image_id": 141671,
+      "caption_id": 193101,
+      "rank": 1
+    },
+    {
+      "image_id": 89648,
+      "caption_id": 106052,
+      "rank": 1
+    },
+    {
+      "image_id": 462756,
+      "caption_id": 661609,
+      "rank": 1
+    },
+    {
+      "image_id": 321333,
+      "caption_id": 765369,
+      "rank": 1
+    },
+    {
+      "image_id": 8211,
+      "caption_id": 214678,
+      "rank": 1
+    },
+    {
+      "image_id": 89761,
+      "caption_id": 411869,
+      "rank": 1
+    },
+    {
+      "image_id": 133969,
+      "caption_id": 575312,
+      "rank": 1
+    },
+    {
+      "image_id": 447465,
+      "caption_id": 57950,
+      "rank": 1
+    },
+    {
+      "image_id": 338219,
+      "caption_id": 225968,
+      "rank": 2
+    },
+    {
+      "image_id": 144333,
+      "caption_id": 638691,
+      "rank": 1
+    },
+    {
+      "image_id": 239041,
+      "caption_id": 403886,
+      "rank": 1
+    },
+    {
+      "image_id": 559513,
+      "caption_id": 402589,
+      "rank": 1
+    },
+    {
+      "image_id": 343496,
+      "caption_id": 349381,
+      "rank": 1
+    },
+    {
+      "image_id": 173302,
+      "caption_id": 275038,
+      "rank": 1
+    },
+    {
+      "image_id": 562561,
+      "caption_id": 119446,
+      "rank": 1
+    },
+    {
+      "image_id": 226130,
+      "caption_id": 47876,
+      "rank": 1
+    },
+    {
+      "image_id": 350405,
+      "caption_id": 424080,
+      "rank": 1
+    },
+    {
+      "image_id": 442456,
+      "caption_id": 392181,
+      "rank": 1
+    },
+    {
+      "image_id": 180101,
+      "caption_id": 497732,
+      "rank": 1
+    },
+    {
+      "image_id": 277005,
+      "caption_id": 76373,
+      "rank": 3
+    },
+    {
+      "image_id": 567432,
+      "caption_id": 456189,
+      "rank": 1
+    },
+    {
+      "image_id": 497344,
+      "caption_id": 165523,
+      "rank": 1
+    },
+    {
+      "image_id": 250619,
+      "caption_id": 545839,
+      "rank": 1
+    },
+    {
+      "image_id": 578093,
+      "caption_id": 427898,
+      "rank": 1
+    },
+    {
+      "image_id": 57672,
+      "caption_id": 353043,
+      "rank": 1
+    },
+    {
+      "image_id": 107087,
+      "caption_id": 147561,
+      "rank": 1
+    },
+    {
+      "image_id": 9483,
+      "caption_id": 373771,
+      "rank": 1
+    },
+    {
+      "image_id": 58705,
+      "caption_id": 106845,
+      "rank": 1
+    },
+    {
+      "image_id": 260266,
+      "caption_id": 517934,
+      "rank": 1
+    },
+    {
+      "image_id": 128051,
+      "caption_id": 587858,
+      "rank": 1
+    },
+    {
+      "image_id": 85823,
+      "caption_id": 581687,
+      "rank": 1
+    },
+    {
+      "image_id": 538364,
+      "caption_id": 424081,
+      "rank": 1
+    },
+    {
+      "image_id": 70158,
+      "caption_id": 103688,
+      "rank": 1
+    },
+    {
+      "image_id": 572303,
+      "caption_id": 179245,
+      "rank": 2
+    },
+    {
+      "image_id": 276921,
+      "caption_id": 540565,
+      "rank": 1
+    },
+    {
+      "image_id": 161978,
+      "caption_id": 414370,
+      "rank": 1
+    },
+    {
+      "image_id": 513181,
+      "caption_id": 492871,
+      "rank": 1
+    },
+    {
+      "image_id": 292225,
+      "caption_id": 110630,
+      "rank": 1
+    },
+    {
+      "image_id": 229553,
+      "caption_id": 273283,
+      "rank": 1
+    },
+    {
+      "image_id": 197796,
+      "caption_id": 730872,
+      "rank": 1
+    },
+    {
+      "image_id": 384136,
+      "caption_id": 184768,
+      "rank": 1
+    },
+    {
+      "image_id": 22935,
+      "caption_id": 68268,
+      "rank": 1
+    },
+    {
+      "image_id": 6614,
+      "caption_id": 291769,
+      "rank": 1
+    },
+    {
+      "image_id": 324614,
+      "caption_id": 349898,
+      "rank": 1
+    },
+    {
+      "image_id": 323202,
+      "caption_id": 406886,
+      "rank": 1
+    },
+    {
+      "image_id": 494863,
+      "caption_id": 71311,
+      "rank": 2
+    },
+    {
+      "image_id": 387383,
+      "caption_id": 467295,
+      "rank": 1
+    },
+    {
+      "image_id": 14473,
+      "caption_id": 645971,
+      "rank": 1
+    },
+    {
+      "image_id": 347930,
+      "caption_id": 666495,
+      "rank": 1
+    }
+  ],
+  "document_search": {
+    "model": "Snowflake/snowflake-arctic-embed-xs",
+    "documents": 50,
+    "during_image_ingestion": {
+      "samples": 17,
+      "median_ms": 59.4946239998535,
+      "p95_ms": 104.31323200009501
+    },
+    "idle_matched_queries": {
+      "samples": 17,
+      "median_ms": 39.052801999787334,
+      "p95_ms": 50.01913700016303
+    }
+  }
+}

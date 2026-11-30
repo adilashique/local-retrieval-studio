@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Local Retrieval Studio</title>
+  <link rel="stylesheet" href="/assets/studio.css">
+  <script src="/assets/studio.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell brand-row">
+      <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">◈</span> Retrieval Studio</a>
+      <div class="topbar-links">
+        <a href="#findings">Benchmark findings</a>
+        <span class="connection" id="connection">Checking server</span>
+      </div>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="intro">
+      <h1>Search your local library</h1>
+      <p>Find a passage or image by describing what you’re looking for.</p>
+    </section>
+    <div class="workspace">
+      <aside class="panel upload-panel">
+        <h2>Import files</h2>
+        <form id="upload-form">
+          <label for="uploads" class="file-picker">
+            <span aria-hidden="true" class="upload-glyph">+</span>
+            <strong>Choose files</strong>
+            <span>PDF, TXT, JPEG, PNG</span>
+          </label>
+          <input id="uploads" type="file" accept=".pdf,.txt,.jpeg,.jpg,.png" multiple required>
+          <p id="selection" class="muted" aria-live="polite"></p>
+          <button type="submit" id="upload-button">Add to library</button>
+        </form>
+        <div class="activity">
+          <h3>Import activity</h3>
+          <p id="activity-empty" class="muted">Job status appears here after upload.</p>
+          <ul id="jobs" aria-live="polite"></ul>
+        </div>
+      </aside>
+      <section class="panel search-panel" aria-label="Search library">
+        <div class="search-controls">
+          <fieldset class="modalities">
+            <legend class="sr-only">Search mode</legend>
+            <label><input type="radio" name="mode" value="documents" checked>Documents</label>
+            <label><input type="radio" name="mode" value="images">Images</label>
+          </fieldset>
+          <form id="search-form">
+            <label for="query" class="sr-only">Search query</label>
+            <div class="search-input">
+              <input id="query" type="search" placeholder="Search for a passage..." required>
+              <button type="submit" id="search-button">Search</button>
+            </div>
+          </form>
+        </div>
+        <div class="results-section">
+          <h2>Results</h2>
+          <p id="search-status" class="muted" role="status">Enter a query to search indexed documents.</p>
+          <div id="results"></div>
+        </div>
+      </section>
+    </div>
+    <section class="findings" id="findings" aria-labelledby="findings-title">
+      <div class="intro">
+        <h2 id="findings-title">Benchmark findings</h2>
+        <p id="findings-summary">Loading recorded benchmarks.</p>
+      </div>
+      <div id="benchmark-results"></div>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,52 @@
+{
+  "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "settings": {
+    "OMP_NUM_THREADS": "2",
+    "MKL_NUM_THREADS": "2",
+    "INGEST_QUEUE_CAPACITY": "64"
+  },
+  "trials": [
+    {
+      "workers": 1,
+      "model": "Snowflake/snowflake-arctic-embed-xs",
+      "documents_completed": 50,
+      "ingest_seconds": 134.52304763999996,
+      "documents_per_second": 0.37168352098152047,
+      "peak_rss_through_ingestion_mib": 1228.9140625,
+      "search_during_ingestion": {
+        "samples": 570,
+        "median_ms": 30.05106049999995,
+        "p95_ms": 43.91062699983195
+      },
+      "empty_searches_during_ingestion": 0,
+      "search_after_ingestion": {
+        "samples": 100,
+        "median_ms": 22.244339000053515,
+        "p95_ms": 27.863223999929687
+      },
+      "hits_at_5_after_ingestion": 17,
+      "quality_queries": 20
+    },
+    {
+      "workers": 2,
+      "model": "Snowflake/snowflake-arctic-embed-xs",
+      "documents_completed": 50,
+      "ingest_seconds": 87.89353068299988,
+      "documents_per_second": 0.5688700819214088,
+      "peak_rss_through_ingestion_mib": 1376.5703125,
+      "search_during_ingestion": {
+        "samples": 370,
+        "median_ms": 36.596172500026114,
+        "p95_ms": 54.59604899988335
+      },
+      "empty_searches_during_ingestion": 0,
+      "search_after_ingestion": {
+        "samples": 100,
+        "median_ms": 23.34782500008714,
+        "p95_ms": 30.035238999971625
+      },
+      "hits_at_5_after_ingestion": 17,
+      "quality_queries": 20
+    }
+  ]
+}

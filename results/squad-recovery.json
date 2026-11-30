@@ -1,0 +1,38 @@
+{
+  "signal": "SIGKILL",
+  "documents": [
+    "article-009.txt",
+    "article-010.txt"
+  ],
+  "jobs_after_kill": [
+    {
+      "id": 1,
+      "status": "running"
+    },
+    {
+      "id": 2,
+      "status": "queued"
+    }
+  ],
+  "unfinished_job_passages_after_kill": 0,
+  "recovered_jobs": [
+    {
+      "id": 1,
+      "sha256": "413746f12a750b934208cd9e93df46df3be7b1f4c921d42237caf35c40b6d441",
+      "status": "completed",
+      "file_id": 1,
+      "error": null
+    },
+    {
+      "id": 2,
+      "sha256": "3a3f671441a25769a7121280578c62b8baa2becaad8bbe621a57a2633078c5f5",
+      "status": "completed",
+      "file_id": 2,
+      "error": null
+    }
+  ],
+  "unique_files": 2,
+  "searchable_passages": 117,
+  "duplicate_submissions_reused_job_ids": true,
+  "search_returned_results": true
+}

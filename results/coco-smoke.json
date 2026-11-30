@@ -1,0 +1,45 @@
+{
+  "dataset": "COCO 2017 validation",
+  "image_model": "MobileCLIP2-S0/dfndr2b",
+  "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "workers": 2,
+  "omp_num_threads": "2",
+  "mkl_num_threads": "2",
+  "images": 5,
+  "ingest_seconds": 1.192877368000154,
+  "images_per_second": 4.191545697930748,
+  "top_1_hits": 5,
+  "top_5_hits": 5,
+  "image_search_ms": {
+    "samples": 5,
+    "median_ms": 151.78759499940497,
+    "p95_ms": 159.340180000072
+  },
+  "per_caption": [
+    {
+      "image_id": 195842,
+      "caption_id": 795949,
+      "rank": 1
+    },
+    {
+      "image_id": 141671,
+      "caption_id": 193101,
+      "rank": 1
+    },
+    {
+      "image_id": 89648,
+      "caption_id": 106052,
+      "rank": 1
+    },
+    {
+      "image_id": 462756,
+      "caption_id": 661609,
+      "rank": 1
+    },
+    {
+      "image_id": 321333,
+      "caption_id": 765369,
+      "rank": 1
+    }
+  ]
+}

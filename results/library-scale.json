@@ -1,0 +1,167 @@
+{
+  "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "processor": "AMD Ryzen 7 7730U with Radeon Graphics",
+  "settings": {
+    "OMP_NUM_THREADS": "2",
+    "MKL_NUM_THREADS": "2",
+    "INGEST_WORKERS": "2",
+    "INGEST_QUEUE_CAPACITY": "64",
+    "EMBED_BATCH_SIZE": "1",
+    "SEARCH_CACHE_CAPACITY": "128"
+  },
+  "document_word_limit": 750,
+  "squad_seed": 532,
+  "coco_seed": 532,
+  "trials": [
+    {
+      "files": 100,
+      "txt_files": 40,
+      "jpeg_files": 60,
+      "pdf_pages": 0,
+      "text_passages": 160,
+      "image_vectors": 60,
+      "sqlite_journal_mode": "wal",
+      "ingestion_seconds": 29.066042529000697,
+      "files_per_second": 3.440440847777086,
+      "peak_rss_through_ingestion_mib": 1582.1875,
+      "document_search": {
+        "first_query_with_index_build_ms": 49.994809000054374,
+        "cache_cold": {
+          "samples": 20,
+          "median_ms": 38.968810999904235,
+          "p95_ms": 46.515315999386075
+        },
+        "cache_warm": {
+          "samples": 20,
+          "median_ms": 7.51016799995341,
+          "p95_ms": 8.71954500053107
+        }
+      },
+      "image_search": {
+        "first_query_with_index_build_ms": 164.54653700020572,
+        "cache_cold": {
+          "samples": 20,
+          "median_ms": 147.8978680002001,
+          "p95_ms": 158.6981990003551
+        },
+        "cache_warm": {
+          "samples": 20,
+          "median_ms": 7.110644500244234,
+          "p95_ms": 7.65303599928302
+        }
+      },
+      "duplicate_reimport": {
+        "seconds": 1.179671127999427,
+        "initial_encoding": {
+          "text_passages_encoded": 160,
+          "images_encoded": 60
+        },
+        "reimport_encoding": {
+          "text_passages_encoded": 0,
+          "images_encoded": 0
+        },
+        "reused_job_ids": 100
+      }
+    },
+    {
+      "files": 500,
+      "txt_files": 200,
+      "jpeg_files": 300,
+      "pdf_pages": 0,
+      "text_passages": 799,
+      "image_vectors": 300,
+      "sqlite_journal_mode": "wal",
+      "ingestion_seconds": 151.5324059780005,
+      "files_per_second": 3.299624240590426,
+      "peak_rss_through_ingestion_mib": 1603.1640625,
+      "document_search": {
+        "first_query_with_index_build_ms": 160.694107999916,
+        "cache_cold": {
+          "samples": 20,
+          "median_ms": 46.514775000105146,
+          "p95_ms": 78.89654900009191
+        },
+        "cache_warm": {
+          "samples": 20,
+          "median_ms": 8.5513244998765,
+          "p95_ms": 10.152273000130663
+        }
+      },
+      "image_search": {
+        "first_query_with_index_build_ms": 333.4697400005098,
+        "cache_cold": {
+          "samples": 20,
+          "median_ms": 175.65154299973074,
+          "p95_ms": 207.48886999990646
+        },
+        "cache_warm": {
+          "samples": 20,
+          "median_ms": 8.566255000005185,
+          "p95_ms": 10.838486000466219
+        }
+      },
+      "duplicate_reimport": {
+        "seconds": 6.270769463999386,
+        "initial_encoding": {
+          "text_passages_encoded": 799,
+          "images_encoded": 300
+        },
+        "reimport_encoding": {
+          "text_passages_encoded": 0,
+          "images_encoded": 0
+        },
+        "reused_job_ids": 500
+      }
+    },
+    {
+      "files": 1000,
+      "txt_files": 400,
+      "jpeg_files": 600,
+      "pdf_pages": 0,
+      "text_passages": 1598,
+      "image_vectors": 600,
+      "sqlite_journal_mode": "wal",
+      "ingestion_seconds": 313.0590165140002,
+      "files_per_second": 3.194285892593927,
+      "peak_rss_through_ingestion_mib": 1603.7421875,
+      "document_search": {
+        "first_query_with_index_build_ms": 160.75447099956364,
+        "cache_cold": {
+          "samples": 20,
+          "median_ms": 44.61216350000541,
+          "p95_ms": 53.401900999233476
+        },
+        "cache_warm": {
+          "samples": 20,
+          "median_ms": 8.495013999890944,
+          "p95_ms": 9.180414999718778
+        }
+      },
+      "image_search": {
+        "first_query_with_index_build_ms": 435.4907850001837,
+        "cache_cold": {
+          "samples": 20,
+          "median_ms": 171.1777704999804,
+          "p95_ms": 185.52042099963728
+        },
+        "cache_warm": {
+          "samples": 20,
+          "median_ms": 8.172486999683315,
+          "p95_ms": 9.642856000027678
+        }
+      },
+      "duplicate_reimport": {
+        "seconds": 12.235047905000101,
+        "initial_encoding": {
+          "text_passages_encoded": 1598,
+          "images_encoded": 600
+        },
+        "reimport_encoding": {
+          "text_passages_encoded": 0,
+          "images_encoded": 0
+        },
+        "reused_job_ids": 1000
+      }
+    }
+  ]
+}
