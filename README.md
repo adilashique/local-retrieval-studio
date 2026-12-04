@@ -4,6 +4,9 @@ A FastAPI application for a persistent, searchable document and image library.
 
 ## Experimental results
 
+Slide-ready [experiment charts](results/charts/) can be regenerated with
+`python scripts/render_charts.py`.
+
 CPU runs on AMD Ryzen 7 7730U under WSL2 using in-process FastAPI requests. Worker and batch-size trials used two OpenMP and MKL threads. The library-size runs used SQLite write-ahead logging and two ingestion workers. The tables report observed results for this hardware and workload.
 
 ### SQuAD document baseline
@@ -84,6 +87,13 @@ Open `http://127.0.0.1:8000/` for Retrieval Studio or
 ## Demo walkthrough
 
 The [recorded benchmark reports](results/) are included with the source code.
+
+Search can be narrowed to PDF or TXT. The **Category** action starts with a
+file-type suggestion, which can be edited and selected as an optional filter
+for either search mode. PDF passage embeddings are staged one batch at a time to a temporary
+file before committing. The uploaded PDF and a page's extracted text still
+need to fit in memory. Text embedding reuse includes the passage chunking
+version.
 
 1. Upload a text-based PDF and a JPEG or PNG. Watch the import activity until
    both jobs complete.
@@ -276,3 +286,23 @@ The first query per modality includes FAISS index construction after model
 warm-up. Subsequent queries measure cold and warm result-cache latency on
 the same built index. Re-import repeats identical uploads and counts encoder
 inputs directly. Latencies cover in-process HTTP requests.
+
+## AI assistance
+
+OpenAI Codex assisted with proposal drafting, application and benchmark
+implementation, tests, and preparation of the demo materials. The reported
+measurements come from local benchmark runs with the pretrained models.
+Dataset annotations supplied the recorded relevance references. Team review
+of the separate manual-label worksheet is a remaining submission step.
+
+## Exact-search correctness
+
+An independent NumPy dot-product search matched FAISS top-five rankings for
+five queries per modality on 117 SQuAD passage vectors and five COCO image
+vectors. Maximum score error was below `6e-8`.
+[Exact-search results](results/exact-search.json)
+
+```bash
+python -m scripts.check_exact_search data/benchmarks/squad data/benchmarks/coco \
+  --output results/exact-search.json
+```

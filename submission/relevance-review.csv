@@ -1,0 +1,41 @@
+modality,query_id,query,candidate_source,dataset_annotation,reviewer,relevant_yes_no,review_notes
+document,5728dffeff5b5019007da8a6,How many major interstates are serve Detroit?,article-001.txt,Four,,yes,Directly states four major Interstate Highways surround Detroit.
+document,5709a0c3ed30961900e84394,"In addition to social and cultural characteristics, what else is taken into account for race classification in the US census?",article-002.txt,ancestry,,yes,Explicitly names ancestry as an additional census classification consideration.
+document,5727ff7c2ca10214002d9b02,What ws he known by in the Turkish community?,article-003.txt,the Turcophile Pope,,yes,Names Roncalli as the Turcophile Pope. The query's pronoun benefits from article context.
+document,57304c812461fd1900a9ccfc,What is linked to downtown Charleston by the bridge?,article-004.txt,Mount Pleasant,,yes,Identifies Mount Pleasant as the destination linked to downtown Charleston.
+document,572946053f37b319004781ec,The devastating wreck of the flotilla is said to have inspired what playwrite?,article-005.txt,William Shakespeare,,yes,Connects the wreck account to Shakespeare's play The Tempest.
+document,56f788eeaef2371900625ba2,Which explorer first saw the Marshall Islands?,article-006.txt,Alonso de Salazar,,yes,Names Alonso de Salazar as the first European explorer to sight an atoll. The query omits the European qualifier.
+document,572a1f9d1d046914007797b1,What color is most associated with toxicity and poison?,article-007.txt,green,,yes,Explicitly associates green with toxicity and poison in the European and American context.
+document,570f8a7d5ab6b81900390f06,What is the observed continuum for sexual orientation?,article-008.txt,exclusive attraction to the opposite sex to exclusive attraction to the same sex.,,yes,Directly describes the continuum from exclusive opposite-sex attraction to exclusive same-sex attraction.
+document,570dc39016d0071400510d5a,Is alcohol use a positive or negative emotion control mechanism?,article-009.txt,negative,,yes,Explicitly describes alcohol use as a negative emotion control mechanism in the coping context.
+document,5731486605b4da19006bcfbd,How old was Tongzhi when he came to power?,article-010.txt,five,,yes,States that the Tongzhi Emperor came to the throne at age five.
+document,57293627af94a219006aa19b,What did biology textbooks drop altogether?,article-011.txt,their discussion of race,,yes,States that many biology textbooks dropped discussion of race.
+document,56e961ae0b45c0140094cde1,How many jobs are in the tertiary secotr?,article-012.txt,"109,358",,yes,"Directly gives 109,358 tertiary-sector full-time equivalent jobs in 2008."
+document,572797715951b619008f8e3d,On what day is full costume worn?,article-013.txt,Carnival Tuesday,,yes,States that full costume is worn on Carnival Tuesday.
+document,5726ebab708984140094d5fd,What is literary historical writing sometimes called?,article-014.txt,creative nonfiction,,yes,Names creative nonfiction as a genre of literary historical writing.
+document,572784b4f1498d1400e8fa91,What families are playable characters in Total War: Shogun 2?,article-015.txt,"Taira, Minamoto or Fujiwara",,yes,"Names the Taira, Minamoto, and Fujiwara for the Rise of the Samurai expansion."
+document,570aec4d6b8089140040f616,What is an example of an early form of digital video and audio communication?,article-016.txt,the Media space,,yes,Identifies the Media space as an early example of digital audiovisual communication.
+document,5726928c708984140094ca97,When did Tom Ricketts and Crane Kenney unveil plans for a five-year funded renovation of Wrigley Field?,article-017.txt,2013,,yes,Directly gives 2013 for the renovation announcement.
+document,5729f3426aef051400155145,"What is often said to be stored by cells in the structures of molecules of substances such as carbohydrates, lipids and proteins?",article-018.txt,Energy,,yes,"Identifies energy as what is described as stored in carbohydrates, lipids, and proteins."
+document,5729690daf94a219006aa3b9,On what road was the eastern edge of the walled city?,article-019.txt,Via Roma,,yes,Places the eastern edge of Palermo's walled city on Via Roma.
+document,56de71ee4396321400ee2914,What rival group did the Anglican Puritans want purged from their area?,article-020.txt,Quaker sect,,yes,Identifies the Quaker sect as the rival group targeted by the Puritan leaders.
+image,795949,A person playing the Nintendo Wii in their messy living room,000000195842.jpg,Caption paired with COCO image 195842,,yes,Person faces a TV holding a controller in a cluttered room. The Wii identification is less clear than the gaming scene.
+image,193101,Horses are racing next to motorcycles on a dirt track.,000000141671.jpg,Caption paired with COCO image 141671,,yes,Horses and motorcycles share a course. The exact surface is indistinct in the archival photo.
+image,106052,A crowd of people sitting down next to each other.,000000089648.jpg,Caption paired with COCO image 89648,,yes,Multiple rows of people seated next to one another.
+image,661609,A grey motorcycle on dirt road next to a building.,000000462756.jpg,Caption paired with COCO image 462756,,yes,Prominent silver motorcycle on a dirt or gravel surface with buildings behind it.
+image,765369,a couple of young kids are sitting together,000000321333.jpg,Caption paired with COCO image 321333,,yes,Two young children sit together.
+image,214678,Two men talking to each other on a street corner,000000008211.jpg,Caption paired with COCO image 8211,,yes,Two men face one another by a curb. Conversation is inferred from their posture.
+image,411869,A toilet seat behind a tree in the open outdoor.,000000089761.jpg,Caption paired with COCO image 89761,,yes,A toilet with a closed lid is outdoors by a large tree. The front-versus-behind wording is imprecise.
+image,575312,some baseballs players watching a batter at home plate,000000133969.jpg,Caption paired with COCO image 133969,,yes,Batter at home plate with other players gathered behind on the bench.
+image,57950,Skiers line up for the starting gate at a race.,000000447465.jpg,Caption paired with COCO image 447465,,yes,Two race skiers with poles are visible at the snowy start structure.
+image,225968,A couple of motorcycles parked next to each other.,000000338219.jpg,Caption paired with COCO image 338219,,yes,"Several parked motorcycles are visible, with one prominent in the foreground."
+image,638691,A woman riding a bike with a basket on it.,000000144333.jpg,Caption paired with COCO image 144333,,yes,A person sits astride a bicycle with a front basket.
+image,403886,A television is reflected from a bathroom mirror.,000000239041.jpg,Caption paired with COCO image 239041,,yes,A television screen is clearly visible in the bathroom mirror.
+image,402589,a blue plate with some shrimp a fork knife and other  items of food,000000559513.jpg,Caption paired with COCO image 559513,,yes,"Blue plate, shrimp, utensils, and other foods are visible."
+image,349381,A person walking by stop sign at street intersection.,000000343496.jpg,Caption paired with COCO image 343496,,yes,Pedestrian walking near a stop sign at a street intersection.
+image,275038,A restaurant with red stools next to a bar  and a blue table.,000000173302.jpg,Caption paired with COCO image 173302,,yes,Red stools at a restaurant counter with a blue-covered table in front.
+image,119446,Two dogs in the backyard with blowup toys.,000000562561.jpg,Caption paired with COCO image 562561,,yes,Two dogs face each other in a fenced yard beside inflatable toys.
+image,47876,Two cooked hot dogs on a plate with parsley.,000000226130.jpg,Caption paired with COCO image 226130,,yes,Two hot dogs and a green garnish are visible on a plate.
+image,424080,A snowboarder sailing down a snowy hillside on a mountain.,000000350405.jpg,Caption paired with COCO image 350405,,yes,A snowboarder is moving across a snowy mountain slope.
+image,392181,A man sits on the tires of a car that rests on the ground.,000000442456.jpg,Caption paired with COCO image 442456,,yes,A person is beside loose tires and a lowered vehicle. The sitting posture is unclear.
+image,497732,A boy getting ready to blow out candles on a birthday cake.,000000180101.jpg,Caption paired with COCO image 180101,,yes,"A boy leans close to a cake with lit candles, ready to blow them out."

@@ -1,8 +1,12 @@
 import logging
 import hashlib
 import os
-from contextlib import ExitStack, asynccontextmanager
+import pickle
+from contextlib import ExitStack, asynccontextmanager, contextmanager
 from io import BytesIO
+from itertools import batched
+from tempfile import TemporaryFile
+from typing import Literal
 from pathlib import Path
 from threading import Lock
 
@@ -17,10 +21,11 @@ from pypdf.errors import PdfReadError
 from .database import Database, FileBusyError
 from .images import IMAGE_MODEL_VERSION, IMAGE_SUFFIXES, ImageEncoder, ImageSearch
 from .ingestion import IngestionWorkers
-from .search import DEFAULT_EMBED_BATCH_SIZE, MODEL_VERSION, TextEncoder, TextSearch
+from .search import CHUNK_OVERLAP, CHUNK_SIZE, DEFAULT_EMBED_BATCH_SIZE, MODEL_NAME, MODEL_VERSION, TextEncoder, TextSearch
 
 
 database = Database()
+database.migrate_equivalent_model(MODEL_NAME, f"{MODEL_NAME}/words-v1-250-40")
 text_encoder = TextEncoder(
     batch_size=int(os.getenv("EMBED_BATCH_SIZE", str(DEFAULT_EMBED_BATCH_SIZE)))
 )
@@ -64,13 +69,22 @@ def demo() -> FileResponse:
 class SearchRequest(BaseModel):
     query: str = Field(min_length=1)
     top_k: int = Field(default=5, ge=1, le=50)
+    category: str | None = Field(default=None, max_length=80)
+
+
+class DocumentSearchRequest(SearchRequest):
+    file_type: Literal["pdf", "text"] | None = None
+
+
+class CategoryRequest(BaseModel):
+    category: str = Field(min_length=1, max_length=80)
 
 
 def file_hash(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def chunk_text(text: str, chunk_size: int = 250, overlap: int = 40) -> list[str]:
+def chunk_text(text: str, chunk_size: int = CHUNK_SIZE, overlap: int = CHUNK_OVERLAP) -> list[str]:
     words = text.split()
     if not words:
         return []
@@ -182,25 +196,41 @@ def invalidate_file_type(file_type: str) -> None:
     (image_search if file_type == "image" else text_search).invalidate()
 
 
-def prepare_embeddings(data: bytes, suffix: str) -> tuple[list, bytes | None]:
-    if suffix in IMAGE_SUFFIXES:
-        return [], image_encoder.encode_image(data, suffix).tobytes()
-
-    if suffix == ".pdf":
-        pages = (
-            (number, page.extract_text() or "")
-            for number, page in enumerate(PdfReader(BytesIO(data)).pages, start=1)
-        )
-    else:
-        pages = [(None, data.decode("utf-8"))]
-    chunks = [(number, chunk) for number, text in pages for chunk in chunk_text(text)]
+def encode_passages(chunks, start: int = 0) -> list[tuple[int | None, str, int, bytes]]:
     if not chunks:
-        return [], None
+        return []
     vectors = text_encoder.encode_documents([text for _, text in chunks])
     return [
         (page, text, index, vector.astype(np.float32, copy=False).tobytes())
-        for index, ((page, text), vector) in enumerate(zip(chunks, vectors, strict=True))
-    ], None
+        for index, ((page, text), vector) in enumerate(zip(chunks, vectors, strict=True), start)
+    ]
+
+
+@contextmanager
+def prepare_embeddings(data: bytes, suffix: str):
+    if suffix in IMAGE_SUFFIXES:
+        yield (), image_encoder.encode_image(data, suffix).tobytes(), 0
+        return
+    if suffix == ".txt":
+        rows = encode_passages([(None, chunk) for chunk in chunk_text(data.decode("utf-8"))])
+        yield rows, None, len(rows)
+        return
+
+    # Stage each bounded batch before opening the SQLite write transaction.
+    pages = PdfReader(BytesIO(data)).pages
+    passages = (
+        (number, chunk)
+        for number, page in enumerate(pages, start=1)
+        for chunk in chunk_text(page.extract_text() or "")
+    )
+    count = 0
+    with TemporaryFile() as staged:
+        for batch in batched(passages, getattr(text_encoder, "batch_size", DEFAULT_EMBED_BATCH_SIZE)):
+            for row in encode_passages(batch, count):
+                pickle.dump(row, staged)
+                count += 1
+        staged.seek(0)
+        yield (pickle.load(staged) for _ in range(count)), None, count
 
 
 def index_upload(data: bytes, suffix: str, digest: str) -> dict:
@@ -219,16 +249,16 @@ def index_upload(data: bytes, suffix: str, digest: str) -> dict:
             }
         file_id, _ = database.add_file(path, digest, file_type)
         try:
-            passages, image = prepare_embeddings(data, suffix)
-            destination.write_bytes(data)
-            database.publish_file(file_id, passages, model, image)
+            with prepare_embeddings(data, suffix) as (passages, image, count):
+                destination.write_bytes(data)
+                database.publish_file(file_id, passages, model, image)
             invalidate_file_type(file_type)
         except Exception as error:
             database.fail_file(file_id, str(error))
             raise
         return {
             "file_id": file_id, "sha256": digest,
-            "passage_count": len(passages), "status": "completed",
+            "passage_count": count, "status": "completed",
         }
 
 
@@ -272,20 +302,19 @@ def replace_file(file_id: int, upload: UploadFile = File(...)) -> dict:
         if database.file_id_for_path(str(destination)) is not None:
             raise HTTPException(status_code=409, detail="Replacement is already in the library")
         try:
-            passages, image = prepare_embeddings(data, suffix)
+            with prepare_embeddings(data, suffix) as (passages, image, _):
+                destination.write_bytes(data)
+                try:
+                    database.publish_file(
+                        file_id, passages, model, image, (str(destination), digest, file_type)
+                    )
+                except Exception:
+                    remove_upload(destination)
+                    raise
+        except FileBusyError as error:
+            raise HTTPException(status_code=409, detail=str(error)) from error
         except (ValueError, OSError, PdfReadError) as error:
             raise HTTPException(status_code=422, detail="Could not read replacement file") from error
-        destination.write_bytes(data)
-        try:
-            database.publish_file(
-                file_id, passages, model, image, (str(destination), digest, file_type)
-            )
-        except FileBusyError as error:
-            remove_upload(destination)
-            raise HTTPException(status_code=409, detail=str(error)) from error
-        except Exception:
-            remove_upload(destination)
-            raise
         invalidate_file_type(current["file_type"])
         if (current["file_type"] == "image") != (file_type == "image"):
             invalidate_file_type(file_type)
@@ -306,12 +335,39 @@ def delete_file(file_id: int) -> None:
         remove_upload(Path(current["path"]))
 
 
+@app.get("/categories")
+def categories() -> list[str]:
+    return database.list_categories()
+
+
+@app.get("/files/{file_id}/category")
+def category(file_id: int) -> dict:
+    record = require_file(file_id)
+    suggestions = {"pdf": "Documents", "text": "Notes", "image": "Photographs"}
+    return {
+        "suggested": suggestions[record["file_type"]],
+        "category": database.category_for(file_id),
+    }
+
+
+@app.put("/files/{file_id}/category")
+def edit_category(file_id: int, request: CategoryRequest) -> dict:
+    category = request.category.strip()
+    if not category:
+        raise HTTPException(status_code=422, detail="Category cannot be blank")
+    if not database.set_category(file_id, category):
+        raise HTTPException(status_code=404, detail="Searchable file not found")
+    text_search.invalidate()
+    image_search.invalidate()
+    return {"category": category}
+
+
 @app.post("/search")
-def search(request: SearchRequest) -> dict:
+def search(request: DocumentSearchRequest) -> dict:
     return {
         "query": request.query,
         "model": MODEL_VERSION,
-        "results": text_search.search(request.query, request.top_k),
+        "results": text_search.search(request.query, request.top_k, request.file_type, request.category),
     }
 
 
@@ -320,5 +376,5 @@ def search_images(request: SearchRequest) -> dict:
     return {
         "query": request.query,
         "model": IMAGE_MODEL_VERSION,
-        "results": image_search.search(request.query, request.top_k),
+        "results": image_search.search(request.query, request.top_k, category=request.category),
     }

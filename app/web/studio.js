@@ -20,6 +20,18 @@ async function request(url, options) {
   return result;
 }
 
+async function refreshCategories() {
+  try {
+    const categories = await request("/categories");
+    const select = get("category-filter");
+    const previous = select.value;
+    select.replaceChildren(new Option("All categories", ""), ...categories.map((name) => new Option(name, name)));
+    if (categories.includes(previous)) select.value = previous;
+  } catch {
+    // Keep the current filter available if the server is temporarily unavailable.
+  }
+}
+
 async function track(id, name, status) {
   try {
     for (;;) {
@@ -28,6 +40,7 @@ async function track(id, name, status) {
       if (status.textContent !== message) status.textContent = message;
       if (job.status === "completed") {
         names.set(job.file_id, name);
+        void refreshCategories();
         return;
       }
       if (job.status === "failed") {
@@ -118,6 +131,7 @@ function resultCard(row, searchMode) {
       await request("/files/" + row.file_id, options);
       if (replacementName) names.set(row.file_id, replacementName);
       else names.delete(row.file_id);
+      await refreshCategories();
       if (card.isConnected) get("search-form").requestSubmit();
     } catch (error) {
       status.textContent = error.message;
@@ -141,6 +155,28 @@ function resultCard(row, searchMode) {
     }
   });
   actions.append(link, replace, remove, input);
+  const category = node("button", "Category");
+  category.type = "button";
+  category.addEventListener("click", async () => {
+    try {
+      const url = "/files/" + row.file_id + "/category";
+      const current = await request(url);
+      const selected = window.prompt("Category", current.category ?? current.suggested);
+      if (selected === null) return;
+      const updated = await request(url, {
+        method: "PUT",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({category: selected}),
+      });
+      category.textContent = updated.category;
+      await refreshCategories();
+      status.textContent = "";
+    } catch (error) {
+      status.textContent = error.message;
+      status.classList.add("error");
+    }
+  });
+  actions.append(category);
   content.append(actions, status);
   card.append(content);
   return card;
@@ -154,6 +190,7 @@ document.querySelector(".modalities").addEventListener("change", () => {
   get("search-status").classList.remove("error");
   get("search-status").textContent = "Enter a query to search indexed " + mode() + ".";
   get("query").placeholder = mode() === "images" ? "Describe an image..." : "Search for a passage...";
+  get("type-filter").hidden = mode() === "images";
 });
 
 get("search-form").addEventListener("submit", async (event) => {
@@ -170,10 +207,14 @@ get("search-form").addEventListener("submit", async (event) => {
   get("search-button").disabled = true;
   try {
     const endpoint = searchMode === "images" ? "/search/images" : "/search";
+    const fileType = get("file-type").value;
+    const body = {query, top_k: 5};
+    if (searchMode === "documents" && fileType) body.file_type = fileType;
+    if (get("category-filter").value) body.category = get("category-filter").value;
     const data = await request(endpoint, {
       method: "POST",
       headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({query, top_k: 5}),
+      body: JSON.stringify(body),
     });
     if (generation !== searchGeneration) return;
     results.classList.toggle("images", searchMode === "images");
@@ -229,3 +270,4 @@ async function showFindings() {
 request("/health").then(() => { get("connection").textContent = "Local server online"; })
   .catch(() => { get("connection").textContent = "Server unavailable"; });
 void showFindings();
+void refreshCategories();

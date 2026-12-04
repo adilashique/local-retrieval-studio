@@ -54,6 +54,16 @@
               <input id="query" type="search" placeholder="Search for a passage..." required>
               <button type="submit" id="search-button">Search</button>
             </div>
+            <label id="type-filter">File type
+              <select id="file-type">
+                <option value="">All documents</option>
+                <option value="pdf">PDF</option>
+                <option value="text">TXT</option>
+              </select>
+            </label>
+            <label class="category-filter">Category
+              <select id="category-filter"><option value="">All categories</option></select>
+            </label>
           </form>
         </div>
         <div class="results-section">

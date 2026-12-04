@@ -1,0 +1,16 @@
+{
+  "/search": {
+    "vectors": 117,
+    "queries": 5,
+    "top_k": 5,
+    "ranking_matches": 5,
+    "maximum_absolute_score_error": 5.960464477539063e-08
+  },
+  "/search/images": {
+    "vectors": 5,
+    "queries": 5,
+    "top_k": 5,
+    "ranking_matches": 5,
+    "maximum_absolute_score_error": 2.9802322387695312e-08
+  }
+}

@@ -10,7 +10,9 @@ from .database import Database
 
 
 MODEL_NAME = "Snowflake/snowflake-arctic-embed-xs"
-MODEL_VERSION = MODEL_NAME
+CHUNK_SIZE = 250
+CHUNK_OVERLAP = 40
+MODEL_VERSION = f"{MODEL_NAME}/words-v1-{CHUNK_SIZE}-{CHUNK_OVERLAP}"
 DEFAULT_EMBED_BATCH_SIZE = 16
 
 
@@ -66,7 +68,7 @@ class VectorSearch:
             raise ValueError("Search cache capacity cannot be negative")
         self.encoder = encoder
         self.cache_capacity = cache_capacity
-        self._cache: OrderedDict[tuple[str, int], list[dict]] = OrderedDict()
+        self._cache: OrderedDict[tuple[str, int, str | None, str | None], list[dict]] = OrderedDict()
         self._index: faiss.IndexIDMap2 | None = None
         self._records: dict[int, dict] = {}
         self._lock = Lock()
@@ -77,8 +79,10 @@ class VectorSearch:
             self._records = {}
             self._cache.clear()
 
-    def search(self, query: str, top_k: int) -> list[dict]:
-        key = (query, top_k)
+    def search(
+        self, query: str, top_k: int, file_type: str | None = None, category: str | None = None
+    ) -> list[dict]:
+        key = (query, top_k, file_type, category)
         with self._lock:
             if key in self._cache:
                 self._cache.move_to_end(key)
@@ -95,13 +99,18 @@ class VectorSearch:
             raise RuntimeError("FAISS index was not initialized")
 
         query_vector = self.encoder.encode_query(query)
-        scores, ids = index.search(query_vector, min(top_k, index.ntotal))
+        count = index.ntotal if file_type or category else min(top_k, index.ntotal)
+        scores, ids = index.search(query_vector, count)
 
         results = []
         for score, record_id in zip(scores[0], ids[0], strict=True):
             if record_id == -1:
                 continue
             record = indexed_records[int(record_id)]
+            if file_type and record["file_type"] != file_type:
+                continue
+            if category and record["category"] != category:
+                continue
             results.append(
                 {
                     "file_id": record["file_id"],
@@ -110,6 +119,8 @@ class VectorSearch:
                     "score": float(score),
                 }
             )
+            if len(results) == top_k:
+                break
         if self.cache_capacity:
             with self._lock:
                 if self._index is index:

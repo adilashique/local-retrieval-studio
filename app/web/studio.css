@@ -61,6 +61,10 @@ h3 { font-size: .98rem; }
 .modalities label:has(:checked) { background: #fff; color: var(--accent); box-shadow: 0 1px 4px #152c2320; }
 .modalities label:has(:focus-visible) { outline: 3px solid #357bce; }
 .search-input { display: flex; gap: .5rem; }
+#type-filter, .category-filter { margin-top: .65rem; color: var(--muted); font-size: .9rem; }
+#type-filter:not([hidden]) { display: inline-block; }
+.category-filter { display: inline-block; margin-left: .55rem; }
+#file-type, #category-filter { margin-left: .3rem; font: inherit; padding: .3rem; max-width: 15rem; }
 #query { width: 100%; min-width: 0; border: 1px solid #a5b8ad; border-radius: .6rem; padding: .65rem; }
 .results-section { min-height: 14rem; }
 #results { display: grid; gap: .65rem; margin-top: .8rem; }

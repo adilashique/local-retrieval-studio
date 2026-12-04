@@ -1,11 +1,16 @@
 import sqlite3
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from contextlib import contextmanager
 from pathlib import Path
 
 
 class FileBusyError(Exception):
     pass
+
+
+SUGGESTED_CATEGORY_SQL = (
+    "CASE f.file_type WHEN 'pdf' THEN 'Documents' WHEN 'text' THEN 'Notes' ELSE 'Photographs' END"
+)
 
 
 class Database:
@@ -58,6 +63,11 @@ class Database:
                 CREATE TABLE IF NOT EXISTS image_embeddings (
                     file_id INTEGER PRIMARY KEY REFERENCES files(id) ON DELETE CASCADE,
                     embedding BLOB NOT NULL
+                );
+
+                CREATE TABLE IF NOT EXISTS file_categories (
+                    file_id INTEGER PRIMARY KEY REFERENCES files(id) ON DELETE CASCADE,
+                    category TEXT NOT NULL
                 );
 
                 CREATE TABLE IF NOT EXISTS ingestion_jobs (
@@ -185,7 +195,7 @@ class Database:
     def publish_file(
         self,
         file_id: int,
-        passages: list[tuple[int | None, str, int, bytes]],
+        passages: Iterable[tuple[int | None, str, int, bytes]],
         model_version: str,
         image_embedding: bytes | None = None,
         replacement: tuple[str, str, str] | None = None,
@@ -208,10 +218,10 @@ class Database:
                 )
                 VALUES (?, ?, ?, ?, ?, ?)
                 """,
-                [
+                (
                     (file_id, page_number, text, index, embedding, model_version)
                     for page_number, text, index, embedding in passages
-                ],
+                ),
             )
             if image_embedding is not None:
                 connection.execute(
@@ -251,7 +261,47 @@ class Database:
             self._retire_jobs(connection, file_id)
             connection.execute("DELETE FROM passages WHERE file_id = ?", (file_id,))
             connection.execute("DELETE FROM image_embeddings WHERE file_id = ?", (file_id,))
+            connection.execute("DELETE FROM file_categories WHERE file_id = ?", (file_id,))
             connection.execute("DELETE FROM files WHERE id = ?", (file_id,))
+
+    def migrate_equivalent_model(self, old: str, new: str) -> None:
+        with self.connect() as connection:
+            connection.execute("BEGIN IMMEDIATE")
+            for table in ("files", "passages"):
+                connection.execute(f"UPDATE {table} SET model_version = ? WHERE model_version = ?", (new, old))
+            # Keep the newer job if a previously interrupted migration already created it.
+            connection.execute(
+                "UPDATE OR IGNORE ingestion_jobs SET model_version = ? WHERE model_version = ?", (new, old)
+            )
+            connection.execute(
+                "UPDATE ingestion_jobs SET status = 'removed', payload = NULL "
+                "WHERE model_version = ? AND status IN ('queued', 'running')", (old,)
+            )
+
+    def category_for(self, file_id: int) -> str | None:
+        with self.connect() as connection:
+            row = connection.execute(
+                "SELECT category FROM file_categories WHERE file_id = ?", (file_id,)
+            ).fetchone()
+            return row[0] if row else None
+
+    def set_category(self, file_id: int, category: str) -> bool:
+        with self.connect() as connection:
+            cursor = connection.execute(
+                "INSERT INTO file_categories(file_id, category) "
+                "SELECT id, ? FROM files WHERE id = ? AND status = 'completed' "
+                "ON CONFLICT(file_id) DO UPDATE SET category = excluded.category",
+                (category, file_id),
+            )
+            return cursor.rowcount > 0
+
+    def list_categories(self) -> list[str]:
+        with self.connect() as connection:
+            return [row[0] for row in connection.execute(
+                f"SELECT DISTINCT COALESCE(c.category, {SUGGESTED_CATEGORY_SQL}) AS category "
+                "FROM files f LEFT JOIN file_categories c ON c.file_id = f.id "
+                "WHERE f.status = 'completed' ORDER BY category"
+            )]
 
     def is_indexed(self, path: str, sha256: str, model_version: str) -> bool:
         with self.connect() as connection:
@@ -328,11 +378,13 @@ class Database:
     def indexed_passages(self, model_version: str) -> list[dict]:
         with self.connect() as connection:
             rows = connection.execute(
-                """
-                SELECT p.id, p.file_id, f.path, p.page_number,
-                       p.passage_text, p.embedding
+                f"""
+                SELECT p.id, p.file_id, f.path, f.file_type, p.page_number,
+                       p.passage_text, p.embedding,
+                       COALESCE(c.category, {SUGGESTED_CATEGORY_SQL}) AS category
                 FROM passages AS p
                 JOIN files AS f ON f.id = p.file_id
+                LEFT JOIN file_categories AS c ON c.file_id = f.id
                 WHERE f.status = 'completed'
                     AND f.model_version = ?
                     AND p.model_version = ?
@@ -346,8 +398,10 @@ class Database:
     def indexed_images(self, model_version: str) -> list[dict]:
         with self.connect() as connection:
             rows = connection.execute(
-                "SELECT f.id, f.id AS file_id, f.path, i.embedding "
+                "SELECT f.id, f.id AS file_id, f.path, i.embedding, "
+                f"COALESCE(c.category, {SUGGESTED_CATEGORY_SQL}) AS category "
                 "FROM image_embeddings AS i JOIN files AS f ON i.file_id = f.id "
+                "LEFT JOIN file_categories AS c ON c.file_id = f.id "
                 "WHERE f.status = 'completed' AND f.model_version = ? ORDER BY f.id",
                 (model_version,),
             )

@@ -217,3 +217,80 @@ def test_replace_and_delete_indexed_document(tmp_path: Path, monkeypatch) -> Non
             "Cats purr."
         ]
         assert encode_query.call_count == 6
+
+
+def test_pdf_page_mapping_filter_and_category(tmp_path: Path, monkeypatch) -> None:
+    from pypdf import PdfWriter
+    from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
+
+    database = Database(str(tmp_path / "test.db"))
+    use_test_services(monkeypatch, database)
+    monkeypatch.setattr("app.main.uploads_directory", tmp_path)
+    writer = PdfWriter()
+    for text in ("The ocean has waves.", "Cats purr."):
+        page = writer.add_blank_page(width=400, height=400)
+        font = DictionaryObject({NameObject("/Type"): NameObject("/Font"),
+                                 NameObject("/Subtype"): NameObject("/Type1"),
+                                 NameObject("/BaseFont"): NameObject("/Helvetica")})
+        page[NameObject("/Resources")] = DictionaryObject({
+            NameObject("/Font"): DictionaryObject({NameObject("/F1"): font})
+        })
+        stream = DecodedStreamObject()
+        stream.set_data(f"BT /F1 12 Tf 30 100 Td ({text}) Tj ET".encode())
+        page[NameObject("/Contents")] = stream
+    upload = BytesIO()
+    writer.write(upload)
+
+    pdf = client.post("/ingest", files={"upload": ("sample.pdf", upload.getvalue(), "application/pdf")})
+    assert pdf.status_code == 200, pdf.text
+    file_id = pdf.json()["file_id"]
+    assert client.post("/ingest", files={"upload": ("note.txt", b"Cats nap.", "text/plain")}).status_code == 200
+    result = client.post("/search", json={"query": "cats", "file_type": "pdf", "top_k": 1}).json()["results"][0]
+    assert result["file_id"] == file_id
+    assert result["page_number"] == 2
+    assert result["passage"] == "Cats purr."
+    assert client.post("/search", json={"query": "cats", "file_type": "text"}).json()["results"][0]["page_number"] is None
+    category = f"/files/{file_id}/category"
+    assert client.get(category).json() == {"suggested": "Documents", "category": None}
+    assert client.put(category, json={"category": "Course notes"}).status_code == 200
+    assert client.get(category).json()["category"] == "Course notes"
+    assert client.get("/categories").json() == ["Course notes", "Notes"]
+    filtered = client.post("/search", json={"query": "cats", "category": "Course notes"})
+    assert {row["file_id"] for row in filtered.json()["results"]} == {file_id}
+
+
+def test_faiss_ranking_matches_numpy(tmp_path: Path) -> None:
+    from app.search import TextSearch
+
+    database = Database(str(tmp_path / "test.db"))
+    query = np.array([[0.8, 0.6]], dtype=np.float32)
+    matrix = np.array([[0, 1], [0.6, 0.8], [-1, 0], [1, 0]], dtype=np.float32)
+    file_ids = []
+    for index, embedding in enumerate(matrix):
+        file_id, _ = database.add_file(f"{index}.txt", str(index), "text")
+        file_ids.append(file_id)
+        database.publish_file(file_id, [(None, str(index), 0, embedding.tobytes())], MODEL_VERSION)
+    encoder = Mock()
+    encoder.encode_query.return_value = query
+    results = TextSearch(database, encoder).search("sample", top_k=3)
+    scores = matrix @ query[0]
+    expected = np.argsort(-scores)[:3]
+    assert [result["file_id"] for result in results] == [file_ids[index] for index in expected]
+    np.testing.assert_allclose([result["score"] for result in results], scores[expected], atol=1e-6)
+
+
+def test_existing_document_embeddings_migrate_without_reencoding(tmp_path: Path) -> None:
+    from app.search import MODEL_NAME
+
+    database = Database(str(tmp_path / "test.db"))
+    file_id, _ = database.add_file("existing.txt", "old", "text")
+    vector = np.array([1.0, 0.0], dtype=np.float32).tobytes()
+    database.publish_file(file_id, [(None, "Existing passage", 0, vector)], MODEL_NAME)
+    job_id = database.enqueue("new", ".txt", MODEL_NAME, b"Queued passage", 64)
+
+    database.migrate_equivalent_model(MODEL_NAME, MODEL_VERSION)
+
+    assert database.is_indexed("existing.txt", "old", MODEL_VERSION)
+    assert database.indexed_passages(MODEL_VERSION)[0]["embedding"] == vector
+    assert database.claim_job(MODEL_VERSION)["id"] == job_id
+    assert database.indexed_passages(MODEL_NAME) == []
